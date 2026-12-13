@@ -1,11 +1,30 @@
-# PLC 설비 제어 · 생산정보 수집 프로그램
+<img width="100%" src="https://raw.githubusercontent.com/EddieEom/EddieEom/7623ac8a4d1613e55ea7992ad1c06f1e0c360a4d/assets/projects/mes.svg" alt="Digital Twin MES">
 
-**C# HMI에서 제어 명령을 보내고, 가상 설비의 데이터를 받아 생산 현황과 이력을 조회하는 프로그램입니다.**
+# 가상 프레스 제어와 생산 이력 관리
 
-C# · WinForms · ASP.NET Core · MSSQL · MQTT · SignalR · MX Component
+작업자가 HMI에서 가상 프레스를 운전하고, 제품 한 개의 이동과 검사 결과가 LOT 실적에 반영되는 과정을 조회하는 캡스톤 프로젝트입니다.
+
+2026 교내 캡스톤 경진대회 동상 · C# WinForms · ASP.NET Core · MQTT · SignalR · MX Component
+
+[사용 순서](#사용-순서) · [구현 포인트](#구현-포인트) · [실행 환경](#실행-방법) · [전체 프로젝트 ↗](https://github.com/EddieEom/EddieEom/blob/main/PORTFOLIO.md)
 
 <img src="https://raw.githubusercontent.com/EddieEom/EddieEom/main/assets/screenshots/mes-hmi.jpg" alt="작업지시·생산 현황·설비 상태·알람을 표시하는 HMI" width="100%"/>
 
+## 사용 순서
+
+**제품 한 개가 생산 실적이 되기까지**
+
+1. [26초 시연](docs/media/hmi-gemini-demo.mp4)에서 HMI의 작업지시와 가상 설비를 함께 봅니다. 로컬 재현에는 별도의 설비 모델과 PLC 시뮬레이터가 필요합니다.
+2. 작업지시와 LOT를 확인하고 HMI에서 운전을 시작합니다. Gateway 로그와 PLC 신호에서 명령 전달과 설비 상태 변화를 각각 확인합니다.
+3. 검사가 끝난 제품의 코드를 기준으로 이동 이력과 검사 결과를 조회합니다. 같은 시점의 서버 기록과 LOT 수량을 대조합니다.
+
+## 구현 포인트
+
+**명령과 실적은 서로 다른 길로 이동합니다**
+
+제어 명령은 HMI에서 서버와 SignalR을 거쳐 Gateway로 전달됩니다. 반대 방향에서는 가상 설비의 이동·검사 이벤트를 MQTT로 받아 서버에 저장합니다. 수신 시험에서 확인한 고유 ID 60,100건은 브로커에서 Gateway 수신부까지의 결과입니다.
+
+[관련 코드 · MainForm.cs](Mes.Hmi/Forms/MainForm.cs)
 
 ## 코드에서 원인을 찾아 수정한 사례
 
@@ -27,8 +46,7 @@ C# · WinForms · ASP.NET Core · MSSQL · MQTT · SignalR · MX Component
 
 노트북의 WinForms HMI와 외부 모니터의 MELSOFT Gemini를 함께 촬영했습니다. 가상 설비의 움직임과 HMI 상태 변화를 볼 수 있습니다. 촬영 대상은 시뮬레이터 환경입니다.
 
-
-## 어떤 프로그램인가요?
+## 구현 기능
 
 화면의 버튼이 설비 동작으로 이어지고, 설비에서 나온 정보가 다시 화면에 표시되는 과정을 직접 연결해 보고 싶었습니다. WinForms 화면과 서버·DB를 구성한 뒤 PLC 시뮬레이터와 가상 설비를 연결했습니다.
 
@@ -99,7 +117,6 @@ Gemini가 공정 중 멈췄습니다. STOP을 눌렀을 때 원자재 공급은 
 
 <img src="https://raw.githubusercontent.com/EddieEom/EddieEom/main/assets/screenshots/mes-trace.jpg" alt="동일 제품 코드의 이동 기록과 검사 결과 조회" width="100%"/>
 
-
 ## 코드에서 확인할 부분
 
 | 내용 | 코드 |
@@ -124,7 +141,6 @@ GX Simulator2와 MELSOFT Gemini에서 시작·정지·초기화, 동일 제품�
 <img src="https://raw.githubusercontent.com/EddieEom/EddieEom/main/assets/screenshots/mes-digital-twin.jpg" alt="㈜퍼씨엠에서 제공한 가상 생산설비 모델" width="100%"/>
 
 <img src="https://raw.githubusercontent.com/EddieEom/EddieEom/main/assets/screenshots/mes-alarm.jpg" alt="HMI의 활성 알람 표시" width="100%"/>
-
 
 </details>
 
